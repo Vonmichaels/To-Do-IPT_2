@@ -3,12 +3,12 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   BackHandler,
-  FlatList,
+  ScrollView,       
   Keyboard,
+  Pressable,        
   StatusBar,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
   ActivityIndicator,
 } from "react-native";
@@ -61,7 +61,7 @@ export default function App() {
     if (!trimmed) { Alert.alert("Oops!", "Please enter a task first."); return; }
     setTasks((prev) => [{ id: Date.now().toString(), text: trimmed, done: false }, ...prev]);
     setInput("");
-    inputRef.current?.focus();
+    inputRef.current?.focus(); 
   }, [input]);
 
   const toggleTask = useCallback((id: string) => {
@@ -102,10 +102,11 @@ export default function App() {
   return (
     <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+
       <View className="px-5 pt-4 pb-4 bg-white border-b border-gray-100">
         <View className="flex-row items-center mb-4">
           <Ionicons name="checkmark-circle" size={24} color="#3b82f6" />
-          <Text className="text-2xl font-bold text-gray-800 ml-2">Simple ToDo</Text>
+          <Text className="text-2xl font-bold text-gray-800 ml-2">To-Do Task by Encarnacion</Text>
         </View>
 
         <View className="flex-row mb-3">
@@ -124,20 +125,21 @@ export default function App() {
         </View>
 
         <View className="flex-row mb-4">
-          <TouchableOpacity
+          <Pressable
             onPress={markAllDone}
-            activeOpacity={0.7}
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             className="flex-1 bg-blue-500 rounded-xl py-2.5 flex-row items-center justify-center mr-2">
             <Ionicons name="checkmark-done" size={14} color="#fff" />
             <Text className="text-white text-xs font-semibold ml-1">Mark All Done</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Pressable>
+
+          <Pressable
             onPress={clearCompleted}
-            activeOpacity={0.7}
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             className="flex-1 border border-red-200 rounded-xl py-2.5 flex-row items-center justify-center">
             <MaterialIcons name="delete-sweep" size={15} color="#f87171" />
             <Text className="text-red-400 text-xs font-semibold ml-1">Clear Done</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View className="flex-row items-center">
@@ -149,74 +151,77 @@ export default function App() {
             style={{ color: "#111827", textAlignVertical: "center" }}
             value={input}
             onChangeText={setInput}
-            onSubmitEditing={addTask}
+            onSubmitEditing={addTask}  
             returnKeyType="done"
-            blurOnSubmit={false}
             underlineColorAndroid="transparent"
             maxLength={150}/>
 
-          <TouchableOpacity
+          <Pressable
             onPress={addTask}
-            activeOpacity={0.7}
             disabled={!hasText}
+            style={({ pressed }) => ({ opacity: pressed && hasText ? 0.7 : 1 })}
             className={`px-5 py-3 rounded-xl flex-row items-center ${hasText ? "bg-blue-500" : "bg-gray-200"}`}>
             <Feather name="plus" size={16} color={hasText ? "#fff" : "#9ca3af"} />
             <Text className={`text-sm font-semibold ml-1 ${hasText ? "text-white" : "text-gray-400"}`}>
               Add
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 
-      <FlatList
-        data={tasks}
-        keyExtractor={(item) => item.id}
+      <ScrollView
         style={{ flex: 1, backgroundColor: "#fff" }}
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 10,
           paddingBottom: 20,
+          flexGrow: 1,
         }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 80 }}>
+      >
+        {tasks.length === 0 ? (
+          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 80 }}>
             <Feather name="clipboard" size={56} color="#93c5fd" />
             <Text className="text-gray-600 font-semibold text-base mt-4">No tasks yet!</Text>
             <Text className="text-gray-400 text-sm mt-1 text-center">
               Type something above and tap Add.
             </Text>
           </View>
-        }
-        renderItem={({ item }) => (
-          <View
-            style={{ opacity: item.done ? 0.6 : 1 }}
-            className={`flex-row items-center rounded-xl px-3 py-3 mb-2 border ${
-              item.done ? "bg-gray-50 border-gray-100" : "bg-white border-gray-200"
-            }`}>
-            <TouchableOpacity
-              onPress={() => toggleTask(item.id)}
-              activeOpacity={0.7}
-              className={`w-7 h-7 rounded-full border-2 items-center justify-center mr-3 flex-shrink-0 ${
-                item.done ? "bg-green-500 border-green-500" : "bg-white border-gray-300"
+        ) : (
+          tasks.map((item) => (
+            <View
+              key={item.id}
+              style={{ opacity: item.done ? 0.6 : 1 }}
+              className={`flex-row items-center rounded-xl px-3 py-3 mb-2 border ${
+                item.done ? "bg-gray-50 border-gray-100" : "bg-white border-gray-200"
               }`}>
-              {item.done && <Ionicons name="checkmark" size={14} color="#fff" />}
-            </TouchableOpacity>
-            <Text
-              numberOfLines={3}
-              className={`flex-1 text-sm ${item.done ? "text-gray-400 line-through" : "text-gray-700"}`}>
-              {item.text}
-            </Text>
-            <TouchableOpacity
-              onPress={() => deleteTask(item.id)}
-              activeOpacity={0.7}
-              className="w-8 h-8 bg-red-50 rounded-lg items-center justify-center ml-2 flex-shrink-0">
-              <Feather name="trash-2" size={16} color="#f87171" />
-            </TouchableOpacity>
-          </View>
-        )}/>
+              <Pressable
+                onPress={() => toggleTask(item.id)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                className={`w-7 h-7 rounded-full border-2 items-center justify-center mr-3 flex-shrink-0 ${
+                  item.done ? "bg-green-500 border-green-500" : "bg-white border-gray-300"
+                }`}>
+                {item.done && <Ionicons name="checkmark" size={14} color="#fff" />}
+              </Pressable>
 
+              <Text
+                numberOfLines={3}
+                className={`flex-1 text-sm ${item.done ? "text-gray-400 line-through" : "text-gray-700"}`}>
+                {item.text}
+              </Text>
+
+              <Pressable
+                onPress={() => deleteTask(item.id)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                className="w-8 h-8 bg-red-50 rounded-lg items-center justify-center ml-2 flex-shrink-0">
+                <Feather name="trash-2" size={16} color="#f87171" />
+              </Pressable>
+            </View>
+          ))
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
