@@ -3,9 +3,9 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   BackHandler,
-  ScrollView,       
+  ScrollView,
   Keyboard,
-  Pressable,        
+  Pressable,
   StatusBar,
   Text,
   TextInput,
@@ -13,14 +13,13 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons, MaterialIcons, Feather } from "@expo/vector-icons";
+import {CheckCircle, CheckCheck, Trash2, Trash, Plus, ClipboardList,Check,} from "lucide-react-native";
 
 interface Task {
   id: string;
   text: string;
   done: boolean;
 }
-
 const STORAGE_KEY = "simple_tasks";
 
 export default function App() {
@@ -61,7 +60,7 @@ export default function App() {
     if (!trimmed) { Alert.alert("Oops!", "Please enter a task first."); return; }
     setTasks((prev) => [{ id: Date.now().toString(), text: trimmed, done: false }, ...prev]);
     setInput("");
-    inputRef.current?.focus(); 
+    inputRef.current?.focus();
   }, [input]);
 
   const toggleTask = useCallback((id: string) => {
@@ -105,7 +104,7 @@ export default function App() {
 
       <View className="px-5 pt-4 pb-4 bg-white border-b border-gray-100">
         <View className="flex-row items-center mb-4">
-          <Ionicons name="checkmark-circle" size={24} color="#3b82f6" />
+          <CheckCircle size={24} color="#3b82f6" />
           <Text className="text-2xl font-bold text-gray-800 ml-2">To-Do Task by Encarnacion</Text>
         </View>
 
@@ -129,7 +128,7 @@ export default function App() {
             onPress={markAllDone}
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             className="flex-1 bg-blue-500 rounded-xl py-2.5 flex-row items-center justify-center mr-2">
-            <Ionicons name="checkmark-done" size={14} color="#fff" />
+            <CheckCheck size={14} color="#fff" />
             <Text className="text-white text-xs font-semibold ml-1">Mark All Done</Text>
           </Pressable>
 
@@ -137,7 +136,7 @@ export default function App() {
             onPress={clearCompleted}
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             className="flex-1 border border-red-200 rounded-xl py-2.5 flex-row items-center justify-center">
-            <MaterialIcons name="delete-sweep" size={15} color="#f87171" />
+            <Trash size={15} color="#f87171" />
             <Text className="text-red-400 text-xs font-semibold ml-1">Clear Done</Text>
           </Pressable>
         </View>
@@ -151,7 +150,7 @@ export default function App() {
             style={{ color: "#111827", textAlignVertical: "center" }}
             value={input}
             onChangeText={setInput}
-            onSubmitEditing={addTask}  
+            onSubmitEditing={addTask}
             returnKeyType="done"
             underlineColorAndroid="transparent"
             maxLength={150}/>
@@ -161,7 +160,7 @@ export default function App() {
             disabled={!hasText}
             style={({ pressed }) => ({ opacity: pressed && hasText ? 0.7 : 1 })}
             className={`px-5 py-3 rounded-xl flex-row items-center ${hasText ? "bg-blue-500" : "bg-gray-200"}`}>
-            <Feather name="plus" size={16} color={hasText ? "#fff" : "#9ca3af"} />
+            <Plus size={16} color={hasText ? "#fff" : "#9ca3af"} />
             <Text className={`text-sm font-semibold ml-1 ${hasText ? "text-white" : "text-gray-400"}`}>
               Add
             </Text>
@@ -183,14 +182,14 @@ export default function App() {
       >
         {tasks.length === 0 ? (
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 80 }}>
-            <Feather name="clipboard" size={56} color="#93c5fd" />
+            <ClipboardList size={56} color="#93c5fd" />
             <Text className="text-gray-600 font-semibold text-base mt-4">No tasks yet!</Text>
             <Text className="text-gray-400 text-sm mt-1 text-center">
-              Type something above and tap Add.
+              Type something above and tap "Add".
             </Text>
           </View>
         ) : (
-          tasks.map((item) => (
+          tasks.map((item) => ( 
             <View
               key={item.id}
               style={{ opacity: item.done ? 0.6 : 1 }}
@@ -203,7 +202,7 @@ export default function App() {
                 className={`w-7 h-7 rounded-full border-2 items-center justify-center mr-3 flex-shrink-0 ${
                   item.done ? "bg-green-500 border-green-500" : "bg-white border-gray-300"
                 }`}>
-                {item.done && <Ionicons name="checkmark" size={14} color="#fff" />}
+                {item.done && <Check size={14} color="#fff" />}
               </Pressable>
 
               <Text
@@ -216,7 +215,7 @@ export default function App() {
                 onPress={() => deleteTask(item.id)}
                 style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
                 className="w-8 h-8 bg-red-50 rounded-lg items-center justify-center ml-2 flex-shrink-0">
-                <Feather name="trash-2" size={16} color="#f87171" />
+                <Trash2 size={16} color="#f87171" />
               </Pressable>
             </View>
           ))
